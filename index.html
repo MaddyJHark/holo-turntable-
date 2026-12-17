@@ -10,6 +10,8 @@
 <title>Harkonian Holo-Turntable</title>
 <meta name="claude:search" content="A futuristic holographic vinyl turntable music player for Harkonian tracks. Each WAV or MP3 you load is cut into a unique record whose grooves are drawn from the song's waveform and coloured by the emotion detected in each part of the track. Includes a tonearm seek, a live mood gauge, a 10-band equaliser with presets and a per-track Sick Mode, and crates (playlists) with your own cover images.">
 <meta name="theme-color" content="#07080a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&family=Chakra+Petch:wght@500;600&family=Bungee&family=Monoton&family=Permanent+Marker&family=Cinzel:wght@700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
 <style>
@@ -1290,7 +1292,7 @@ async function storeStatus(){
   const el=$('#store');if(!el)return;
   if(!storeOK){el.className='store bad';el.textContent='This browser isn’t letting the player save here, so your tracks will vanish when you close it. Private Browsing is the usual cause: switch it off and reopen the player.';return}
   let use='';try{const e=await navigator.storage.estimate();if(e&&e.usage!=null)use=` · using ${Math.round(e.usage/1048576)} MB${e.quota?` of ${(e.quota/1073741824).toFixed(1)} GB`:''}`}catch(x){}
-  el.className='store ok';el.textContent=`Saved on this device${use}. Tracks stay until you delete them or clear Safari’s website data.`;
+  el.className='store ok';el.textContent=`Saved on this device${use}. Tracks stay until you delete them. Open the player from its Home Screen icon so it always uses the same storage.`;
 }
 /* ---------- boot ---------- */
 (async()=>{
@@ -1314,6 +1316,7 @@ async function storeStatus(){
   }else{renderLib();select(null,false)}
   applyEq();applyHelps();
   requestAnimationFrame(frame);
+  try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
   if(!ls.get('holo-welcomed')){ls.set('holo-welcomed','1');setTimeout(()=>openGuide(true),900)}
   const bare=crates.filter(c=>!arts.has('c:'+c.id));
   if(bare.length){await fontsReady();for(const a of bare){const d=templateDesign('cover','stencil',a.name,a.artist);designs['c:'+a.id]=d;const b=await exportDesign(d,null);if(b)setArt('c:'+a.id,b)}saveMeta()}
